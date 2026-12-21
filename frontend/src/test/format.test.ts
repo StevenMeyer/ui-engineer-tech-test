@@ -2,13 +2,20 @@ import { describe, it, expect } from "vitest";
 import { formatNotional, formatDate, formatDateTime } from "@/lib/format";
 
 describe("formatNotional", () => {
-  it("formats as a currency with thousands separators", () => {
-    expect(formatNotional(1_250_000, "USD")).toBe("$1,250,000");
+  it("formats with thousands separators and a trailing currency code", () => {
+    expect(formatNotional("USD")(1_250_000)).toBe("1,250,000 USD");
+  });
+
+  it("rounds to whole units", () => {
+    expect(formatNotional("JPY")(1_234.6)).toBe("1,235 JPY");
   });
 
   it("handles unknown currency codes gracefully", () => {
-    const result = formatNotional(5_000, "XYZ");
-    expect(result).toContain("5,000");
+    expect(formatNotional("XYZ")(5_000)).toBe("5,000 XYZ");
+  });
+
+  it("falls back to plain number formatting for malformed codes", () => {
+    expect(formatNotional("NOT-A-CODE")(5_000)).toBe("5,000 NOT-A-CODE");
   });
 });
 
