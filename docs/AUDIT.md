@@ -15,6 +15,8 @@ The page title, status filter, trades table, status badges and base styles. Writ
 - what you did about it: fixed it, deferred it, or would raise it with design
 
 Quote values where you can (px, hex, token names, ms). Group and order the issues however makes sense to you. A few sentences each is plenty.
+
+> I didn't use AI for the code review. Ideas, opinions and code examples are my own.
    
 ### `src/app/trades/[id]/page.tsx`
 #### The title looks small on the rendered page. There isn't really a good reference besides the "Good morning, Elena Varga" which uses `font-size: var(--text-title)`. The trade page title's `line-height` and `font-weight` are using `--text-title-*` vars, so this may be an oversight.
@@ -222,4 +224,5 @@ The accessibility changes largely depend on the company's appetite for accessibi
 
 Anything where the system looks wrong, inconsistent, or says nothing about something the product needs.
 
--
+- there are some potential accessibility concerns, such as poor contrast of light grey text on white backgrounds (message date, for example)
+- tabbing through the page eventually gives focus to a button named "CLOSE" which isn't visible. I didn't investigate this, though, so it could be unrelated to the app, such as the Next.js dev button or similar

@@ -1,32 +1,57 @@
 "use client";
 
 import { use } from "react";
-import Link from "next/link";
 import styled from "styled-components";
 import { useGetTradeQuery } from "@/lib/api/tradesApi";
-import { TradeMetadata } from "@/components/TradeMetadata";
+import { TradeHeader, TradeDetails } from "@/components/TradeMetadata";
 import { EmailsPanel } from "@/components/EmailsPanel";
 import { NotesPanel } from "@/components/NotesPanel";
+import { EmptyState, Loader, Tabs, TextLink } from "@/components/ui";
+import { mediaUp } from "@/lib/ds/breakpoints";
 
-const Back = styled(Link)`
-  display: inline-block;
-  margin-bottom: ${({ theme }) => theme.space.lg};
-  color: ${({ theme }) => theme.colors.accent};
-  text-decoration: none;
-  font-size: ${({ theme }) => theme.fontSizes.sm};
-  &:hover {
-    text-decoration: underline;
+// Width of the reference's detail drawer (--dw in reference.html). Not a token.
+const SIDE_COLUMN = "340px";
+
+// Narrow: one readable column, the drawer's content stacked.
+// Wide: the thread gets the room; details sit beside it like the drawer does.
+const Body = styled.div`
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    "details"
+    "activity";
+  max-width: var(--measure-wide);
+
+  ${mediaUp("xl")} {
+    grid-template-columns: minmax(0, 1fr) ${SIDE_COLUMN};
+    grid-template-areas: "activity details";
+    align-items: start;
+    max-width: none;
   }
 `;
 
-const Grid = styled.div`
-  display: flex;
-  gap: ${({ theme }) => theme.space.lg};
-  margin-top: ${({ theme }) => theme.space.xl};
+const Details = styled.aside`
+  grid-area: details;
+  border-bottom: var(--border-width-hairline) solid var(--border-divider);
 
-  > section {
-    flex: 1;
+  ${mediaUp("xl")} {
+    position: sticky;
+    top: 0;
+    border-bottom: 0;
+    border-left: var(--border-width-hairline) solid var(--border-divider);
   }
+`;
+
+const Activity = styled.div`
+  grid-area: activity;
+  min-width: 0;
+`;
+
+const Status = styled.div`
+  display: grid;
+  justify-items: start;
+  gap: var(--space-8);
+  padding: var(--space-row-y);
 `;
 
 export default function TradeDetailPage({
@@ -38,27 +63,67 @@ export default function TradeDetailPage({
   const query = useGetTradeQuery(id);
 
   if (query.isLoading) {
-    return <div>loading...</div>;
+    return (
+      <Status>
+        <Loader>Loading trade…</Loader>
+      </Status>
+    );
   }
 
   if (query.isError || !query.data) {
-    return null;
+    return (
+      <Status>
+        <EmptyState
+          align="start"
+          title="This trade couldn't be loaded"
+          description="It may have been removed, or the API may be unavailable."
+        />
+        <TextLink href="/trades" $size="sm">
+          Back to trades
+        </TextLink>
+      </Status>
+    );
   }
 
   const trade = query.data;
 
   return (
     <div>
-      <Back href="/trades">← Back to trades</Back>
-      <TradeMetadata trade={trade} />
-      <Grid>
-        <EmailsPanel emails={trade.emails} />
-        <NotesPanel
-          tradeId={trade.id}
-          status={trade.status}
-          notes={trade.notes}
-        />
-      </Grid>
+      <TradeHeader trade={trade} />
+      <Body>
+        <Details aria-label="Trade details">
+          <TradeDetails trade={trade} />
+        </Details>
+        <Activity>
+          <Tabs
+            label="Trade activity"
+            defaultKey="emails"
+            items={[
+              {
+                key: "emails",
+                label: "Email thread",
+                count: trade.emails.length,
+                countLabel: (n) => (n === 1 ? "1 email" : `${n} emails`),
+                panel: <EmailsPanel emails={trade.emails} hideTitle />,
+              },
+              {
+                key: "notes",
+                label: "Notes",
+                count: trade.notes.length,
+                countLabel: (n) => (n === 1 ? "1 note" : `${n} notes`),
+                panel: (
+                  <NotesPanel
+                    tradeId={trade.id}
+                    status={trade.status}
+                    notes={trade.notes}
+                    hideTitle
+                  />
+                ),
+              },
+            ]}
+          />
+        </Activity>
+      </Body>
     </div>
   );
 }

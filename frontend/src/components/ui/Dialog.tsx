@@ -6,32 +6,33 @@ import type { ReactNode } from "react";
 const Overlay = styled.div`
   position: fixed;
   inset: 0;
-  background: ${({ theme }) => theme.colors.overlay};
+  background: var(--state-scrim);
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: ${({ theme }) => theme.space.lg};
-  z-index: 50;
+  padding: var(--space-16);
+  z-index: var(--layer-modal);
 `;
 
 const Box = styled.div`
-  background: ${({ theme }) => theme.colors.surface};
-  border-radius: ${({ theme }) => theme.radii.lg};
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.12);
+  background: var(--bg-raised);
+  border-radius: var(--radius-surface);
+  box-shadow: var(--elevation-high);
+  overflow: hidden;
   width: 100%;
   max-width: 560px;
 `;
 
 const Header = styled.header`
-  padding: ${({ theme }) =>
-    `${theme.space.md} ${theme.space.lg}`};
-  border-bottom: 1px solid ${({ theme }) => theme.colors.border};
-  font-size: ${({ theme }) => theme.fontSizes.md};
-  font-weight: ${({ theme }) => theme.weights.semibold};
+  padding: var(--space-row-y);
+  border-bottom: var(--border-width-hairline) solid var(--border-divider);
+  font-size: var(--text-heading);
+  line-height: var(--text-heading-line-height);
+  font-weight: var(--text-heading-weight);
 `;
 
 const Body = styled.div`
-  padding: ${({ theme }) => theme.space.lg};
+  padding: var(--space-row-y);
 `;
 
 interface DialogProps {

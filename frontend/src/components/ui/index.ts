@@ -1,7 +1,13 @@
 export { Button } from "./Button";
 export { Badge, statusTone } from "./Badge";
 export { Card } from "./Card";
-export { Panel } from "./Panel";
+export { Panel, ModuleRoot, ModuleCaption, ModuleBody } from "./Panel";
 export { EmptyState } from "./EmptyState";
-export { Spinner } from "./Spinner";
+export { Loader, Spinner } from "./Spinner";
 export { Dialog } from "./Dialog";
+export { FactsList, type Fact } from "./FactsList";
+export { MessageCard, MessageThread } from "./MessageCard";
+export { TextArea, FieldLabel, FieldStatus } from "./TextArea";
+export { TextLink } from "./TextLink";
+export { Tabs, type TabItem } from "./Tabs";
+export { VisuallyHidden } from "./VisuallyHidden";

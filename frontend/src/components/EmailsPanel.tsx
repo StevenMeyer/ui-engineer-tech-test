@@ -1,88 +1,69 @@
 "use client";
 
-import styled from "styled-components";
-import { Panel, EmptyState } from "./ui";
+import { Panel, EmptyState, MessageCard, MessageThread } from "./ui";
 import { formatDateTime } from "@/lib/format";
-import type { Email } from "@/lib/schemas";
+import type { Email, EmailRecipient } from "@/lib/schemas";
 
-const List = styled.ol`
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: ${({ theme }) => theme.space.lg};
-`;
+interface EmailsPanelProps {
+  emails: Email[];
+  /** Hide the caption when something else (a tab) already names the panel. */
+  hideTitle?: boolean;
+}
 
-const Item = styled.li`
-  border: 1px solid ${({ theme }) => theme.colors.border};
-  background: ${({ theme }) => theme.colors.bg};
-  border-radius: ${({ theme }) => theme.radii.md};
-  padding: ${({ theme }) => theme.space.lg};
-`;
+const names = (rs: EmailRecipient[]) => rs.map((r) => r.name).join(", ");
 
-const ItemHeader = styled.header`
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: ${({ theme }) => theme.space.md};
-`;
+// Undated (or unparseable) emails sort as oldest. A finite floor keeps the
+// comparator from returning NaN when two of them meet.
+const sentAt = (e: Email) => {
+  const t = e.sent_at ? Date.parse(e.sent_at) : NaN;
+  return Number.isNaN(t) ? Number.MIN_SAFE_INTEGER : t;
+};
 
-const Who = styled.p`
-  margin: 0;
-  font-size: ${({ theme }) => theme.fontSizes.md};
-  font-weight: ${({ theme }) => theme.weights.medium};
-`;
+// Newest first, as the reference's thread is. The API's order isn't
+// guaranteed, so sort by sent_at; undated emails go last, in API order.
+const newestFirst = (emails: Email[]) =>
+  [...emails].sort((a, b) => sentAt(b) - sentAt(a));
 
-const Meta = styled.p`
-  margin: 4px 0 0;
-  font-size: ${({ theme }) => theme.fontSizes.xs};
-  color: ${({ theme }) => theme.colors.textFaint};
-`;
-
-const Subject = styled.p`
-  margin: ${({ theme }) => `${theme.space.sm} 0 0`};
-  font-size: ${({ theme }) => theme.fontSizes.md};
-  font-weight: ${({ theme }) => theme.weights.medium};
-  min-width: 320px;
-`;
-
-const Body = styled.p`
-  margin: ${({ theme }) => `${theme.space.sm} 0 0`};
-  font-size: ${({ theme }) => theme.fontSizes.md};
-  white-space: pre-wrap;
-  color: ${({ theme }) => theme.colors.textMuted};
-`;
-
-export function EmailsPanel({ emails }: { emails: Email[] }) {
-  if (emails.length === 0) {
-    return (
-      <Panel title="Emails">
+export function EmailsPanel({ emails, hideTitle }: EmailsPanelProps) {
+  return (
+    <Panel title="Email thread" count={emails.length} hideTitle={hideTitle}>
+      {emails.length === 0 ? (
         <EmptyState
+          align="start"
+          size="sm"
           title="No emails on this trade"
           description="Emails from the counterparty will appear here once received."
         />
-      </Panel>
-    );
-  }
-
-  return (
-    <Panel title={`Emails (${emails.length})`}>
-      <List>
-        {emails.map(({ id, from_name, to, subject, body, sent_at }) => (
-          <Item key={id}>
-            <ItemHeader>
-              <div>
-                <Who>{from_name}</Who>
-                <Meta>To: {to.map((r) => r.name).join(", ")}</Meta>
-              </div>
-              <Meta>{formatDateTime(sent_at)}</Meta>
-            </ItemHeader>
-            {subject ? <Subject>{subject}</Subject> : null}
-            {body ? <Body>{body}</Body> : null}
-          </Item>
-        ))}
-      </List>
+      ) : (
+        <MessageThread>
+          {newestFirst(emails).map(
+            ({ id, from_name, from_address, to, cc, subject, body, sent_at }) => (
+              <li key={id}>
+                <MessageCard
+                  kind="Email"
+                  who={from_name}
+                  address={from_address}
+                  time={
+                    sent_at
+                      ? {
+                          label: formatDateTime(sent_at),
+                          dateTime: sent_at,
+                          prefix: "Sent",
+                        }
+                      : undefined
+                  }
+                  facts={[
+                    { label: "To", value: names(to) },
+                    { label: "Cc", value: names(cc) },
+                  ].filter((f) => f.value)}
+                  subject={subject}
+                  body={body}
+                />
+              </li>
+            ),
+          )}
+        </MessageThread>
+      )}
     </Panel>
   );
 }

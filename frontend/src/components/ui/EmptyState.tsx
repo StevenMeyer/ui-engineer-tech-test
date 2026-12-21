@@ -1,37 +1,68 @@
 "use client";
 
-import styled from "styled-components";
+import styled, { css } from "styled-components";
 
-const Wrap = styled.div`
-  border: 1px dashed ${({ theme }) => theme.colors.border};
-  background: ${({ theme }) => theme.colors.bg};
-  border-radius: ${({ theme }) => theme.radii.md};
-  padding: ${({ theme }) =>
-    `${theme.space.xl} ${theme.space.lg}`};
-  text-align: center;
+type Align = "center" | "start";
+type Size = "sm" | "md";
+
+const Wrap = styled.div<{ $align: Align; $size: Size }>`
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+  color: var(--fg-tertiary);
+
+  ${({ $align }) =>
+    $align === "center"
+      ? css`
+          align-items: center;
+          text-align: center;
+        `
+      : css`
+          align-items: flex-start;
+          text-align: start;
+        `}
+
+  ${({ $size }) =>
+    $size === "md"
+      ? css`
+          padding: var(--space-stack-loose) var(--space-16);
+          font-size: var(--text-body);
+          line-height: var(--text-body-line-height);
+          font-weight: var(--text-body-weight);
+        `
+      : css`
+          font-size: var(--text-meta);
+          line-height: var(--text-meta-line-height);
+          font-weight: var(--text-meta-weight);
+        `}
 `;
 
 const Title = styled.p`
   margin: 0;
-  font-size: ${({ theme }) => theme.fontSizes.md};
-  font-weight: ${({ theme }) => theme.weights.medium};
-  color: ${({ theme }) => theme.colors.textMuted};
+  font-weight: var(--weight-semibold);
+  color: var(--fg-secondary);
 `;
 
 const Description = styled.p`
-  margin: ${({ theme }) => `${theme.space.xs} 0 0`};
-  font-size: ${({ theme }) => theme.fontSizes.xs};
-  color: ${({ theme }) => theme.colors.textFaint};
+  margin: 0;
 `;
 
 interface EmptyStateProps {
   title: string;
   description?: string;
+  align?: Align;
+  size?: Size;
 }
 
-export function EmptyState({ title, description }: EmptyStateProps) {
+export function EmptyState({
+  title,
+  description,
+  align = "center",
+  size = "md",
+}: EmptyStateProps) {
   return (
-    <Wrap>
+    <Wrap $align={align} $size={size}>
       <Title>{title}</Title>
       {description ? <Description>{description}</Description> : null}
     </Wrap>

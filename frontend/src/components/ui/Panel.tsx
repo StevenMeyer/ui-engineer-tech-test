@@ -2,48 +2,59 @@
 
 import styled from "styled-components";
 import type { ReactNode } from "react";
+import { VisuallyHidden } from "./VisuallyHidden";
 
-const PanelRoot = styled.section`
-  background: ${({ theme }) => theme.colors.surface};
-  border: 1px solid ${({ theme }) => theme.colors.border};
-  border-radius: ${({ theme }) => theme.radii.lg};
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
-`;
+// The reference's `.drawer-module`: a flat section separated from its
+// neighbours by a hairline, headed by a caption rather than a card title.
+export const ModuleRoot = styled.section`
+  padding: var(--space-row-y);
+  border-bottom: var(--border-width-hairline) solid var(--border-divider);
 
-const PanelHeader = styled.header`
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: ${({ theme }) => theme.space.md};
-  padding: ${({ theme }) =>
-    `${theme.space.md} ${theme.space.lg}`};
-  border-bottom: 1px solid ${({ theme }) => theme.colors.border};
-
-  h2 {
-    margin: 0;
-    font-size: ${({ theme }) => theme.fontSizes.md};
-    font-weight: ${({ theme }) => theme.weights.semibold};
+  &:last-child {
+    border-bottom: 0;
   }
 `;
 
-const PanelBody = styled.div`
-  padding: ${({ theme }) => theme.space.lg};
+export const ModuleCaption = styled.h2`
+  margin: 0 0 var(--space-stack-tight);
+  color: var(--fg-tertiary);
+  font-size: var(--text-caption);
+  line-height: var(--text-caption-line-height);
+  letter-spacing: var(--text-caption-tracking);
+  font-weight: var(--text-caption-weight);
+  text-transform: var(--text-caption-transform);
+`;
+
+export const ModuleBody = styled.div`
+  display: grid;
+  gap: var(--space-stack-tight);
+  min-width: 0;
 `;
 
 interface PanelProps {
   title: string;
-  actions?: ReactNode;
+  count?: number;
+  /** Drop the caption when something else (e.g. a tab) already labels the section. */
+  hideTitle?: boolean;
   children: ReactNode;
 }
 
-export function Panel({ title, actions, children }: PanelProps) {
+export function Panel({ title, count, hideTitle, children }: PanelProps) {
   return (
-    <PanelRoot>
-      <PanelHeader>
-        <h2>{title}</h2>
-        {actions ? <div>{actions}</div> : null}
-      </PanelHeader>
-      <PanelBody>{children}</PanelBody>
-    </PanelRoot>
+    <ModuleRoot>
+      {hideTitle ? null : (
+        <ModuleCaption>
+          {title}
+          {count === undefined ? null : (
+            <>
+              <span aria-hidden="true"> · </span>
+              <VisuallyHidden>, </VisuallyHidden>
+              {count}
+            </>
+          )}
+        </ModuleCaption>
+      )}
+      <ModuleBody>{children}</ModuleBody>
+    </ModuleRoot>
   );
 }
