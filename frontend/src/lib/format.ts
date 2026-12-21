@@ -1,14 +1,25 @@
 // Use these helpers for any trade amounts or dates shown in the UI.
 
-export function formatNotional(amount: number, currency: string): string {
+export function formatNotional(currency: string, locale = "en-US"): (amount: number) => string {
   try {
-    return new Intl.NumberFormat("en-US", {
+    const numberFormatter = new Intl.NumberFormat(locale, {
       style: "currency",
+      currencyDisplay: "code",
       currency,
       maximumFractionDigits: 0,
-    }).format(amount);
-  } catch {
-    return `${currency} ${amount.toLocaleString("en-US")}`;
+    });
+    return (amount: number): string => {
+      // Number.toLocaleString() uses Intl.NumberFormat under the hood, but creates a new instance every time
+      const parts = numberFormatter.formatToParts(amount);
+      return parts.map((part) => part.type == "currency" ? '' : part.value)
+          .join("")
+          .trim()
+          .concat(` ${currency}`);
+    };
+  } catch (_) {
+    return (amount: number): string => {
+      return `${amount.toLocaleString(locale)} ${currency}`;
+    };
   }
 }
 

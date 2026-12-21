@@ -34,19 +34,24 @@ const Table = styled.table`
 
   th {
     height: var(--row-md);
-    background: var(--bg-subtle);
-    color: var(--fg-secondary);
+    background: var(--bg-default);
+    color: var(--fg-tertiary);
     font-weight: var(--text-meta-weight);
     white-space: nowrap;
   }
 
   td {
-    height: var(--row-tall);
+    height: var(--row-lg);
     color: var(--fg-default);
+  }
+  
+  th:nth-of-type(4), td:nth-of-type(4) {
+    text-align: right;
   }
 
   tbody tr {
-    transition: background-color 300ms ease-in;
+    cursor: pointer;
+    transition: background-color var(--duration-quick) ease-in;
   }
 
   tbody tr:hover {
@@ -59,7 +64,7 @@ const Table = styled.table`
 `;
 
 const TradeLink = styled(Link)`
-  color: #00a88b;
+  color: var(--fg-default);
   text-decoration: none;
   &:hover {
     text-decoration: underline;
@@ -92,10 +97,10 @@ export function TradesTable({ trades }: TradesTableProps) {
               </td>
               <td>{t.counterparty_name}</td>
               <td>{t.product_type}</td>
-              <td>{formatNotional(t.notional_amount, t.currency_code)}</td>
+              <td>{formatNotional(t.currency_code)(t.notional_amount)}</td>
               <td>{formatDate(t.trade_date)}</td>
               <td>
-                <Badge $tone={statusTone(t.status)}>{t.status}</Badge>
+                <Badge $tone="neutral">{t.status}</Badge>
               </td>
             </tr>
           ))}

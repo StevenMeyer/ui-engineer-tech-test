@@ -16,8 +16,7 @@ const Track = styled.div`
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
-  padding: var(--space-2);
-  min-height: var(--control-md-height);
+  min-height: var(--control-sm-height);
   background: var(--bg-tint);
   border-radius: var(--radius-control);
 `;
@@ -26,16 +25,14 @@ const Segment = styled.button<{ $active: boolean }>`
   display: inline-flex;
   align-items: center;
   gap: var(--space-4);
-  height: var(--control-sm-height);
   padding: 0 var(--space-12);
   border: var(--border-width-hairline) solid transparent;
   border-radius: calc(var(--radius-control) - var(--space-2));
   background: ${({ $active }) => ($active ? "var(--bg-default)" : "transparent")};
   box-shadow: ${({ $active }) => ($active ? "var(--elevation-low)" : "none")};
-  color: ${({ $active }) =>
-    $active ? "var(--fg-default)" : "var(--fg-secondary)"};
-  font-size: var(--text-control);
-  line-height: var(--text-control-line-height);
+  color: ${({ $active }) => $active ? "var(--fg-default)" : "var(--fg-secondary)"};
+  font-size: var(--text-meta);
+  line-height: var(--text-meta-line-height);
   text-transform: capitalize;
   cursor: pointer;
   transition:
@@ -69,18 +66,18 @@ export function StatusFilter({
 
   return (
     <Track role="group" aria-label="Filter by status">
-      {ALL_STATUSES.map((s) => {
-        const active = selected.includes(s);
+      {ALL_STATUSES.map((status) => {
+        const active = selected.includes(status);
         return (
           <Segment
-            key={s}
+            key={status}
             type="button"
             $active={active}
             aria-pressed={active}
-            onClick={() => toggle(s)}
+            onClick={() => toggle(status)}
           >
-            <span>{s}</span>
-            <span className="count">{counts[s] ?? 0}</span>
+            <span>{status}</span>
+            <span className="count">{counts[status] ?? 0}</span>
           </Segment>
         );
       })}

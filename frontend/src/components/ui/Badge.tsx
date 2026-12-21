@@ -35,7 +35,7 @@ export const Badge = styled.span<{ $tone?: Tone }>`
   height: var(--control-xs-height);
   padding: 0 var(--space-4);
   border: var(--border-width-hairline) solid transparent;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-small);
   background: var(--badge-fill);
   color: var(--badge-ink);
   font-size: var(--text-meta);

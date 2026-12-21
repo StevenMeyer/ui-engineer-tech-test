@@ -13,7 +13,7 @@ export const GlobalStyle = createGlobalStyle`
     font-family: var(--family-sans);
     font-size: var(--text-body);
     line-height: var(--text-body-line-height);
-    background: var(--bg-subtle);
+    background: var(--bg-default);
     color: var(--fg-default);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;

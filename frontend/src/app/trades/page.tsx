@@ -18,14 +18,14 @@ const Header = styled.div`
 
   h1 {
     margin: 0;
-    font-size: var(--text-heading-lg);
+    font-size: var(--text-title);
     line-height: var(--text-title-line-height);
     font-weight: var(--text-title-weight);
   }
 `;
 
 const FilterRow = styled.div`
-  margin-bottom: var(--space-16);
+  margin-bottom: var(--space-8);
 `;
 
 const shimmer = keyframes`
