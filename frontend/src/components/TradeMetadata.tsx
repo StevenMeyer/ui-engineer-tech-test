@@ -1,5 +1,6 @@
 "use client";
 
+import type { Ref } from "react";
 import styled from "styled-components";
 import {
   Badge,
@@ -78,12 +79,18 @@ const End = styled.div`
   gap: var(--space-8);
 `;
 
-export function TradeHeader({ trade }: { trade: TradeDetail }) {
+export function TradeHeader({
+  trade,
+  backRef,
+}: {
+  trade: TradeDetail;
+  backRef?: Ref<HTMLAnchorElement>;
+}) {
   return (
     <Head>
       <Row>
         <Main>
-          <Back href="/trades" $size="sm">
+          <Back ref={backRef} href="/trades" $size="sm">
             <span aria-hidden="true">←</span> Back to trades
           </Back>
           <Caption>

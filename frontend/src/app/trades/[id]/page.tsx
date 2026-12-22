@@ -1,12 +1,12 @@
 "use client";
 
-import { use } from "react";
+import { use, useRef } from "react";
 import styled from "styled-components";
 import { useGetTradeQuery } from "@/lib/api/tradesApi";
 import { TradeHeader, TradeDetails } from "@/components/TradeMetadata";
 import { EmailsPanel } from "@/components/EmailsPanel";
 import { NotesPanel } from "@/components/NotesPanel";
-import { EmptyState, Loader, Tabs, TextLink } from "@/components/ui";
+import { EmptyState, Loader, ScrollToTop, Tabs, TextLink } from "@/components/ui";
 import { mediaUp } from "@/lib/ds/breakpoints";
 
 // Width of the reference's detail drawer (--dw in reference.html). Not a token.
@@ -61,6 +61,7 @@ export default function TradeDetailPage({
 }) {
   const { id } = use(params);
   const query = useGetTradeQuery(id);
+  const backRef = useRef<HTMLAnchorElement>(null);
 
   if (query.isLoading) {
     return (
@@ -89,7 +90,7 @@ export default function TradeDetailPage({
 
   return (
     <div>
-      <TradeHeader trade={trade} />
+      <TradeHeader trade={trade} backRef={backRef} />
       <Body>
         <Details aria-label="Trade details">
           <TradeDetails trade={trade} />
@@ -124,6 +125,7 @@ export default function TradeDetailPage({
           />
         </Activity>
       </Body>
+      <ScrollToTop target={backRef} />
     </div>
   );
 }

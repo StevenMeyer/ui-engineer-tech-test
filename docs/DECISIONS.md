@@ -46,10 +46,10 @@ Behavioural bugs or anything else outside the migration that you spotted but did
 
 What you changed, why it was worth the time, and how you checked it (tools, measurements, devices).
 
--
+- added a link to the top which appears when the "back to trades" link is not visible on the screen. The intention is to make it easier to jump back to the "back" link in long threads or, on narrow viewports, to see the details. When it is clicked, the focus passes to the back link, rather than being given to the body element. When not visible it cannot receive focus, so it won't announce itself to accessibility tools. It's a relatively small flair, but is an example of wanting to make user journeys as painless as possible
 
 ## Next
 
 What you would do with more time.
 
--
+- I would like to have handle very large datasets, either the trades table or a very long email thread. This could show how I handle large DOM trees and data collections/objects and the performance tricks that come with it

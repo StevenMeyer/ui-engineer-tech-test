@@ -11,3 +11,4 @@ export { TextArea, FieldLabel, FieldStatus } from "./TextArea";
 export { TextLink } from "./TextLink";
 export { Tabs, type TabItem } from "./Tabs";
 export { VisuallyHidden } from "./VisuallyHidden";
+export { ScrollToTop } from "./ScrollToTop";
